@@ -1,3 +1,5 @@
+import os
+from app.services.catalog_service import check_stock
 
 from flask import Blueprint, request, jsonify
 from app.models import Order
@@ -33,7 +35,39 @@ def create_order():
                 "error": f"O campo {field} deve ser um inteiro positivo"
             }), 400
 
-    # Criar a encomenda
+    # Obter o endereço do serviço de catálogo
+    catalog_url = os.getenv("CATALOG_SERVICE_URL")
+
+    if not catalog_url:
+        return jsonify({
+            "error": "Serviço de catálogo não configurado"
+        }), 503
+
+    # Verificar disponibilidade de stock
+    stock_result = check_stock(
+        product_id=data["product_id"],
+        size=data["size"],
+        quantity=data["quantity"],
+        catalog_url=catalog_url
+    )
+
+    if stock_result == "insufficient_stock":
+        return jsonify({
+            "error": "Stock insuficiente"
+        }), 409
+
+    if stock_result == "product_not_found":
+        return jsonify({
+            "error": "Produto não encontrado"
+        }), 404
+
+    if stock_result != "available":
+        return jsonify({
+            "error": "Não foi possível verificar o stock",
+            "details": stock_result
+        }), 503
+
+    # Criar a encomenda apenas se existir stock
     order = Order(
         user_id=data["user_id"],
         product_id=data["product_id"],
@@ -41,7 +75,6 @@ def create_order():
         quantity=data["quantity"]
     )
 
-    # Guardar a encomenda
     orders[order.id] = order
 
     return jsonify({
