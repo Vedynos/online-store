@@ -34,21 +34,27 @@ services:
       - loja
       - dados
     build: ./Pagamentos
-    command: dev/fake_orders.py
     environment:
       MONGO_URI: mongodb://mongo:27017/
-      ORDERS_SERVICE_URL: http:api-encomendas:5003
+      ORDERS_SERVICE_URL: http://fake-encomendas:5003
     ports:
       - "5004:5000"
     depends_on:
       - mongo
+      - fake-encomendas
     
+  fake-encomendas:
+    build: ./Pagamentos
+    command: python dev/fake_orders.py
+    networks:
+      - loja
 
   mongo:
+    image: mongo:8
     networks:
       - dados
-
-    image: mongo:8
+    ports:
+      - "127.0.0.1:27018:27017"
     volumes:
       - mongo_data:/data/db
 
