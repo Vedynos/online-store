@@ -11,50 +11,48 @@ payments_bp = Blueprint("payments", __name__)
 def simulate_payment(card_number):
     if card_number.endswith("0000"):
         return "rejected"
-
     return "approved"
-
-def validate(data):
-    order_id = data.get("order_id")
-    amount = data.get("amount")
-    card_number = data.get("card_number")
-
-    #TODO 
-    # acabar validações
 
 @payments_bp.post("/pagamentos")
 def create_payment():
     data = request.get_json(silent=True)
 
-    # validar dados
+    if not data or not all(k in data for k in ("order_id", "amount", "card_number")):
+        return error_json("Campos obrigatórios em falta: order_id, amount, card_number"), 400
 
     order_id = data["order_id"]
-    card_number = data["card_number"]
+    card_number = str(data["card_number"])
 
     try:
         order = orders_client.get_order(order_id)
     except requests.RequestException:
-        return error_json("Serviço de encomendas indesponivel"), 503
+        return error_json("Serviço de encomendas indisponível"), 503
 
     if order is None:
-        return error_json("Encomenda nao encontrada"), 404
+        return error_json("Encomenda não encontrada"), 404
     if order["status"] != "pending":
-        return error_json("Encomenda nao esta pendende"), 409
+        return error_json("Encomenda não está pendente"), 409
 
-    # simular pagamaento
+    # Simular pagamento
     status = simulate_payment(card_number)
+
+    if status == "rejected":
+        # Avisar encomendas para remover a encomenda pendente sem gravar pagamento recusado
+        orders_client.send_result(order_id, status)
+        return {"order_id": order_id, "status": "rejected"}, 201
+
     try:
         payment = payment_model.create_payment(
-            order_id = order_id,
-            user_id = order["user_id"],
-            amount = data["amount"],
+            order_id=order_id,
+            user_id=order["user_id"],
+            amount=data["amount"],
             card_last4=card_number[-4:],
             status=status
         )
     except DuplicateKeyError:
-        return error_json("Esta encomenda ja tem um pagamento feito"), 409
+        return error_json("Esta encomenda já tem um pagamento feito"), 409
 
-    # avisar o servico de encomendas
+    # Avisar o serviço de encomendas
     if orders_client.send_result(order_id, status):
         payment_model.mark_as_notified(payment["_id"])
 

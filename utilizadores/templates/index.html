@@ -9,11 +9,21 @@
 <body>
 
     <header>
-        <div class="logo">Sapatilhas Store</div>
+        <div class="logo">
+            <a href="{{ catalog_url }}" style="color: white; text-decoration: none;">Sapatilhas Store</a>
+        </div>
     </header>
 
     <div class="container">
         <h1>Área de Utilizador</h1>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                {% for categoria, texto in mensagens %}
+                    <div class="alert alert-{{ categoria }}">{{ texto }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
         <div class="auth-grid">
             <!-- Cartão de Login -->

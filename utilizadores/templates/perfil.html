@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Minha Conta - Sapatilhas Store</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <a href="{{ catalog_url }}" style="color: white; text-decoration: none;">Sapatilhas Store</a>
+        </div>
+    </header>
+
+    <div class="container" style="max-width: 650px;">
+        <a href="{{ catalog_url }}" class="back-link">← Voltar à loja</a>
+        <h1>A Minha Conta</h1>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                {% for categoria, texto in mensagens %}
+                    <div class="alert alert-{{ categoria }}">{{ texto }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="auth-card">
+            <h2>Editar Dados da Conta</h2>
+            <form action="/perfil" method="POST" class="auth-form">
+                <div class="form-group">
+                    <label for="perfil-nome">Nome Completo</label>
+                    <input type="text" id="perfil-nome" name="nome" value="{{ utilizador['nome'] }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="perfil-email">Email</label>
+                    <input type="email" id="perfil-email" name="email" value="{{ utilizador['email'] }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="perfil-pass">Nova Palavra-passe <small style="font-weight: normal; color: #7f8c8d;">(deixar vazio para manter a atual)</small></label>
+                    <input type="password" id="perfil-pass" name="nova_password" placeholder="••••••••">
+                </div>
+
+                <div class="form-group">
+                    <label for="perfil-confirm">Confirmar Nova Palavra-passe</label>
+                    <input type="password" id="perfil-confirm" name="confirm_password" placeholder="Repete a nova palavra-passe">
+                </div>
+
+                <button type="submit" class="btn-primary">Guardar Alterações</button>
+            </form>
+        </div>
+
+        <div class="auth-card" style="margin-top: 25px; border-left: 4px solid #e74c3c;">
+            <h2 style="color: #c0392b;">Zona de Perigo</h2>
+            <p style="color: #555; margin-top: 0;">Ao eliminar a conta, os teus dados de acesso serão removidos permanentemente.</p>
+            <form action="/perfil/apagar" method="POST" onsubmit="return confirm('Tens a certeza que queres eliminar a tua conta?');">
+                <button type="submit" class="btn-danger">Eliminar Conta</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

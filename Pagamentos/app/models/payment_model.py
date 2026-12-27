@@ -6,7 +6,7 @@ from app.database import db
 
 class Payment:
     def __init__(self, order_id, user_id, amount, card_last4, status):
-        self.id = str(uuid.uuid4())
+        self.id = f"PAG-{uuid.uuid4().hex[:6].upper()}"
         self.order_id = order_id
         self.user_id = user_id
         self.amount = amount
@@ -27,13 +27,7 @@ class Payment:
             "created_at": self.created_at
         }
 
-    #TODO
-    # Talvez mudar para um soft delete em vez de hard, ou mudar de estado , ter um delete faz conflito com o serviço de encomendas do henrique
 
-    # def delete_payment(payment_id):
-    #     result = db.payments.delete_one({"_id": payment_id})
-    #     return result.deleted_count == 1 
-    
 def create_index():
     # Somente um pagamento por encomenda
     db.payments.create_index("order_id", unique=True)

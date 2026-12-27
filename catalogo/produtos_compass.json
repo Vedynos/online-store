@@ -1,0 +1,110 @@
+[
+  {
+    "_id": 1,
+    "marca": "Nike",
+    "modelo": "xpto",
+    "preco": 120.0,
+    "descricao": "Sapatilhas leves e confortáveis para uso diário.",
+    "imagem": "nike-xpto.jpeg",
+    "tamanhos": { "39": 2, "40": 0, "41": 4, "42": 5, "43": 1 }
+  },
+  {
+    "_id": 2,
+    "marca": "Adidas",
+    "modelo": "ABC",
+    "preco": 100.0,
+    "descricao": "Design clássico com excelente amortecimento.",
+    "imagem": "adidas-abc.jpeg",
+    "tamanhos": { "38": 3, "39": 1, "40": 0, "41": 4, "42": 2 }
+  },
+  {
+    "_id": 3,
+    "marca": "Puma",
+    "modelo": "XYZ",
+    "preco": 90.0,
+    "descricao": "Estilo desportivo moderno e sola resistente.",
+    "imagem": "puma-xyz.jpeg",
+    "tamanhos": { "40": 2, "41": 0, "42": 3, "43": 3, "44": 1 }
+  },
+  {
+    "_id": 4,
+    "marca": "Nike",
+    "modelo": "Air Force 1 '07",
+    "preco": 119.99,
+    "descricao": "Ícone urbano em pele branca com amortecimento Air.",
+    "imagem": "nike_air_force_1.jpeg",
+    "tamanhos": { "39": 3, "40": 5, "41": 0, "42": 6, "43": 4 }
+  },
+  {
+    "_id": 5,
+    "marca": "Nike",
+    "modelo": "Air Max 90",
+    "preco": 139.99,
+    "descricao": "Sola com unidade Air visível e estilo retro.",
+    "imagem": "nike_air_max_90.jpeg",
+    "tamanhos": { "40": 2, "41": 4, "42": 3, "43": 0, "44": 2 }
+  },
+  {
+    "_id": 6,
+    "marca": "Adidas",
+    "modelo": "Stan Smith",
+    "preco": 99.99,
+    "descricao": "Clássico minimalista para qualquer ocasião.",
+    "imagem": "adidas_stan_smith.jpeg",
+    "tamanhos": { "38": 4, "39": 3, "40": 5, "41": 2, "42": 0 }
+  },
+  {
+    "_id": 7,
+    "marca": "Adidas",
+    "modelo": "Samba OG",
+    "preco": 119.99,
+    "descricao": "Perfil baixo com sola de borracha natural e camurça.",
+    "imagem": "adidas_samba_og.jpeg",
+    "tamanhos": { "39": 2, "40": 3, "41": 5, "42": 4, "43": 2 }
+  },
+  {
+    "_id": 8,
+    "marca": "Puma",
+    "modelo": "Suede Classic",
+    "preco": 84.99,
+    "descricao": "Acabamento em camurça suave e visual intemporal.",
+    "imagem": "puma_suede_classic.jpeg",
+    "tamanhos": { "38": 2, "39": 0, "40": 4, "41": 3, "42": 5 }
+  },
+  {
+    "_id": 9,
+    "marca": "New Balance",
+    "modelo": "550 White Green",
+    "preco": 129.99,
+    "descricao": "Inspiradas no basquetebol dos anos 80.",
+    "imagem": "new_balance_550.jpeg",
+    "tamanhos": { "40": 3, "41": 4, "42": 2, "43": 3, "44": 0 }
+  },
+  {
+    "_id": 10,
+    "marca": "New Balance",
+    "modelo": "574 Classic",
+    "preco": 109.99,
+    "descricao": "Conforto diário com entressola ENCAP.",
+    "imagem": "new_balance_574.jpeg",
+    "tamanhos": { "39": 4, "40": 2, "41": 0, "42": 5, "43": 3 }
+  },
+  {
+    "_id": 11,
+    "marca": "Vans",
+    "modelo": "Old Skool",
+    "preco": 79.99,
+    "descricao": "Clássico de skate em lona e camurça com sola waffle.",
+    "imagem": "vans_old_skool.jpeg",
+    "tamanhos": { "38": 5, "39": 3, "40": 4, "41": 2, "42": 3 }
+  },
+  {
+    "_id": 12,
+    "marca": "Asics",
+    "modelo": "Gel-Kayano 14",
+    "preco": 159.99,
+    "descricao": "Sapatilhas de corrida com tecnologia GEL de alta absorção.",
+    "imagem": "asics_gel_kayan_14.jpeg",
+    "tamanhos": { "41": 2, "42": 3, "43": 2, "44": 1, "45": 0 }
+  }
+]
