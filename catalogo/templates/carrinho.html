@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrinho de Compras - Sapatilhas Store</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% with mensagens = get_flashed_messages() %}
+        {% if mensagens %}
+            <div class="toast-aviso">{{ mensagens[0] }}</div>
+        {% endif %}
+    {% endwith %}
+    <header>
+        <div class="logo">
+            <a href="/" style="color: white; text-decoration: none;">Sapatilhas Store</a>
+        </div>
+        <div class="nav-actions">
+            <a href="/carrinho">
+                <button type="button">🛒 Carrinho ({{ carrinho_count }})</button>
+            </a>
+            {% if utilizador %}
+                <a href="/encomendas">
+                    <button type="button">📦 Encomendas</button>
+                </a>
+                <a href="http://localhost:5002/perfil" class="user-link" title="Gerir a minha conta">👤 Olá, {{ utilizador }}</a>
+                <a href="http://localhost:5002/logout">
+                    <button type="button">Logout</button>
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="/" class="back-link">← Continuar a comprar</a>
+        <h1>O teu Carrinho de Compras</h1>
+
+        {% if linhas %}
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Tamanho</th>
+                        <th>Preço Unit.</th>
+                        <th>Quantidade</th>
+                        <th>Subtotal</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for linha in linhas %}
+                        <tr>
+                            <td class="cart-product">
+                                {% if linha["imagem"].startswith("http") %}
+                                    <img src="{{ linha['imagem'] }}" alt="{{ linha['modelo'] }}" class="cart-thumb">
+                                {% elif linha["imagem"] %}
+                                    <img src="{{ url_for('static', filename='imagens/' + linha['imagem']) }}" alt="{{ linha['modelo'] }}" class="cart-thumb">
+                                {% endif %}
+                                <span><strong>{{ linha["marca"] }}</strong> {{ linha["modelo"] }}</span>
+                            </td>
+                            <td>{{ linha["tamanho"] }}</td>
+                            <td>€ {{ "%.2f"|format(linha["preco"]) }}</td>
+                            <td>
+                                <div class="cart-qty">
+                                    <form method="POST" action="/carrinho/diminuir/{{ linha['product_id'] }}/{{ linha['tamanho'] }}">
+                                        <button type="submit" class="btn-qty">-</button>
+                                    </form>
+                                    <span>{{ linha["quantidade"] }}</span>
+                                    <form method="POST" action="/carrinho/aumentar/{{ linha['product_id'] }}/{{ linha['tamanho'] }}">
+                                        <button type="submit" class="btn-qty">+</button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td><strong>€ {{ "%.2f"|format(linha["subtotal"]) }}</strong></td>
+                            <td>
+                                <form method="POST" action="/carrinho/remover/{{ linha['product_id'] }}/{{ linha['tamanho'] }}">
+                                    <button type="submit" class="btn-remover">Remover</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="cart-summary">
+                <div class="cart-total">Total da Compra: <span>€ {{ "%.2f"|format(total) }}</span></div>
+                    <a href="/checkout">
+                        <button type="button" class="btn-pagar">Prosseguir para Pagamento →</button>
+                    </a>
+            </div>
+        {% else %}
+            <div class="empty-cart">
+                <p>O teu carrinho está vazio.</p>
+                <a href="/"><button type="button" class="btn-comprar" style="max-width: 250px;">Ver Catálogo</button></a>
+            </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>

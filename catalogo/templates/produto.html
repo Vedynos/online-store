@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ produto["marca"] }} {{ produto["modelo"] }} - Sapatilhas Store</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    {% with mensagens = get_flashed_messages() %}
+        {% if mensagens %}
+            <div class="toast-aviso">{{ mensagens[0] }}</div>
+        {% endif %}
+    {% endwith %}
+
+    <header>
+        <div class="logo">
+            <a href="/" style="color: white; text-decoration: none;">Sapatilhas Store</a>
+        </div>
+        <div class="nav-actions">
+            <a href="/carrinho">
+                <button type="button">🛒 Carrinho ({{ carrinho_count }})</button>
+            </a>
+            {% if utilizador %}
+                <a href="/encomendas">
+                    <button type="button">📦 Encomendas</button>
+                </a>
+                <a href="http://localhost:5002/perfil" class="user-link" title="Gerir a minha conta">👤 Olá, {{ utilizador }}</a>
+                <a href="http://localhost:5002/logout">
+                    <button type="button">Logout</button>
+                </a>
+            {% else %}
+                <a href="http://localhost:5002">
+                    <button type="button">Login / Registo</button>
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="/" class="back-link">← Voltar ao catálogo</a>
+
+        <div class="product-detail">
+            <div class="detail-image">
+                <div class="zoom-container" id="zoom-container">
+                    {% set img = produto.get("imagem", "") %}
+                    {% if img.startswith("http") %}
+                        <img id="produto-img" src="{{ img }}" alt="{{ produto['marca'] }} {{ produto['modelo'] }}">
+                    {% elif img %}
+                        <img id="produto-img" src="{{ url_for('static', filename='imagens/' + img) }}" alt="{{ produto['marca'] }} {{ produto['modelo'] }}">
+                    {% else %}
+                        <img id="produto-img" src="https://placehold.co/500x400?text={{ produto['marca'] }}+{{ produto['modelo'] }}" alt="{{ produto['marca'] }} {{ produto['modelo'] }}">
+                    {% endif %}
+                    <div class="lupa" id="lupa"></div>
+                </div>
+                <p class="zoom-hint">🔍 Passe o rato sobre a imagem para ampliar</p>
+            </div>
+
+            <div class="detail-info">
+                <h1>{{ produto["marca"] }} {{ produto["modelo"] }}</h1>
+                <p class="product-price">€ {{ "%.2f"|format(produto["preco"]) }}</p>
+                <p class="detail-desc">{{ produto.get("descricao", "") }}</p>
+
+                <h3>Escolha o tamanho:</h3>
+                <form id="form-comprar" method="POST" action="/carrinho/adicionar/{{ produto['_id'] }}" novalidate>
+                    <div class="sizes-grid">
+                        {% for tamanho, stock in produto.get("tamanhos", {}).items()|sort %}
+                            {% if stock > 0 %}
+                                <label class="size-option">
+                                    <input type="radio" name="size" value="{{ tamanho }}" data-stock="{{ stock }}">
+                                    <span>{{ tamanho }} <small>({{ stock }} disp.)</small></span>
+                                </label>
+                            {% else %}
+                                <span class="size-option size-out">{{ tamanho }} <small>(Esgotado)</small></span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    {% if utilizador %}
+                        <div class="qty-group">
+                            <label for="quantity"><strong>Quantidade:</strong></label>
+                            <input type="number" id="quantity" name="quantity" value="1" min="1" class="qty-input">
+                        </div>
+                        <button type="submit" class="btn-comprar">Adicionar ao Carrinho</button>
+                    {% else %}
+                        <a href="http://localhost:5002">
+                            <button type="button" class="btn-comprar btn-login-comprar">Entrar para Comprar</button>
+                        </a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+<script>
+    function mostrarAviso(mensagem) {
+        const antigo = document.querySelector('.toast-aviso');
+        if (antigo) antigo.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-aviso';
+        toast.textContent = mensagem;
+        document.body.appendChild(toast);
+    }
+
+    // Limitar quantidade ao stock do tamanho selecionado
+    document.querySelectorAll('input[name="size"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+            const qty = document.getElementById('quantity');
+            if (qty) {
+                qty.max = radio.dataset.stock;
+                if (parseInt(qty.value) > parseInt(radio.dataset.stock)) {
+                    qty.value = radio.dataset.stock;
+                }
+            }
+        });
+    });
+
+    // Avisar se tentar adicionar ao carrinho sem escolher tamanho
+    const formComprar = document.getElementById('form-comprar');
+    if (formComprar) {
+        formComprar.addEventListener('submit', (e) => {
+            const selecionado = document.querySelector('input[name="size"]:checked');
+            if (!selecionado) {
+                e.preventDefault();
+                mostrarAviso('Por favor, selecione um tamanho antes de adicionar ao carrinho.');
+            }
+        });
+    }
+
+    // Lupa de zoom sobre a imagem do produto
+    const zoomContainer = document.getElementById('zoom-container');
+    const img = document.getElementById('produto-img');
+    const lupa = document.getElementById('lupa');
+    const ZOOM = 2.5;
+
+    if (zoomContainer && img && lupa) {
+        zoomContainer.addEventListener('mouseenter', () => {
+            lupa.style.backgroundImage = `url('${img.src}')`;
+            lupa.style.backgroundSize = `${img.offsetWidth * ZOOM}px ${img.offsetHeight * ZOOM}px`;
+            lupa.style.display = 'block';
+        });
+
+        zoomContainer.addEventListener('mousemove', (e) => {
+            const rect = img.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+                lupa.style.display = 'none';
+                return;
+            }
+
+            const halfW = lupa.offsetWidth / 2;
+            const halfH = lupa.offsetHeight / 2;
+
+            lupa.style.left = `${x - halfW}px`;
+            lupa.style.top = `${y - halfH}px`;
+            lupa.style.backgroundPosition = `-${x * ZOOM - halfW}px -${y * ZOOM - halfH}px`;
+        });
+
+        zoomContainer.addEventListener('mouseleave', () => {
+            lupa.style.display = 'none';
+        });
+    }
+</script>
+</body>
+</html>
